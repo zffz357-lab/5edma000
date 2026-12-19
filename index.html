@@ -56,7 +56,7 @@ const objects=[
 {id:"moon",x:640,y:815,w:80,h:75,type:"rune",label:"ختم القمر",desc:"قطعة فضية باردة تلمع بهدوء."},
 {id:"leaf",x:1420,y:390,w:90,h:80,type:"rune",label:"ختم الورقة",desc:"أثر أخضر ينبض بين النباتات."},
 {id:"star",x:1510,y:900,w:80,h:80,type:"rune",label:"ختم النجمة",desc:"نجمة ذهبية قرب البوابة."},
-{id:"altar",x:930,y:570,w:170,h:125,type:"altar",label:"مذبح الأختام",desc:"تحتاجون إلى الأختام الثلاثة لتفعيل البوابة."},
+{id:"altar",x:930,y:800,w:170,h:125,type:"altar",label:"مذبح الأختام",desc:"تحتاجون إلى الأختام الثلاثة لتفعيل البوابة."},
 {id:"gate",x:1730,y:625,w:100,h:210,type:"gate",label:"بوابة الخروج",desc:"البوابة مغلقة. اجمعوا الأختام الثلاثة."}
 ];
 function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2100)}
@@ -133,7 +133,7 @@ function draw(){if(!ctx)return;ctx.clearRect(0,0,W,H);const midX=(me.x+(remote.o
 function checkNearby(){nearby=null;let best=999;objects.forEach(o=>{if(o.type==="rune"&&progress.runes.includes(o.id))return;const d=Math.hypot(me.x-o.x,me.y-o.y);if(d<110&&d<best){best=d;nearby=o}});const h=$("hint");if(nearby){h.textContent="اضغط هنا للتفاعل · "+nearby.label;h.classList.add("show")}else h.classList.remove("show")}
 function interact(){if(!nearby)return;const o=nearby;if(o.type==="rune"){if(!progress.runes.includes(o.id)){progress.runes.push(o.id);toast("وجدت "+o.label+"!");updateObjective();broadcastProgress();draw()}return}if(o.id==="library"){toast("النقش يقول: القمر ثم الورقة ثم النجمة.");return}if(o.type==="altar"){if(progress.runes.length<3){toast("لسه ناقصكم "+(3-progress.runes.length)+" أختام.");return}$("puzzle").classList.add("show");selected=[];return}if(o.type==="gate"){if(progress.gate){toast("خرجتما من الممر معاً! أحسنتم.");return}toast("البوابة تنتظر حل اللغز عند المذبح.")}}
 $("world").addEventListener("pointerdown",e=>{if($("puzzle").classList.contains("show"))return;const p=worldPoint(e);let hit=objects.find(o=>Math.abs(p.x-o.x)<o.w/2+10&&Math.abs(p.y-o.y)<o.h/2+10);if(hit&&nearby&&hit.id===nearby.id){interact();return}me.targetX=Math.max(110,Math.min(worldW-100,p.x));me.targetY=Math.max(120,Math.min(worldH-110,p.y))});
-$("runes").onclick=null;
+
 document.querySelectorAll(".rune").forEach(b=>b.onclick=()=>{const v=b.dataset.rune;if(selected.includes(v))return;selected.push(v);b.style.background="#d9bd8050";b.style.borderColor="#e8c78b";});
 $("submitPuzzle").onclick=()=>{if(selected.join(",")==="moon,leaf,star"){progress.gate=true;toast("رائع! انفتحت البوابة.");updateObjective();broadcastProgress();$("puzzle").classList.remove("show");draw()}else{toast("الترتيب غير صحيح. اقرأوا النقش بالمكتبة.");selected=[];document.querySelectorAll(".rune").forEach(b=>{b.style.background="#ffffff0b";b.style.borderColor="#e1c68b55"})}};
 $("cancelPuzzle").onclick=()=>$("puzzle").classList.remove("show");
